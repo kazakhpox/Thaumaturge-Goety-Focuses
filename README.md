@@ -35,6 +35,14 @@ A NeoForge 1.21.1 addon that lets **Goety** magic foci be used in **Thaumaturge*
 - **Look.** A socketed Goety focus is shown like on Goety's Dark Wand: a translucent, purple-framed case with the focus slowly turning inside, at the wand tip; on a Caster's Gauntlet the case takes the place of the normal focus on the back of the hand, with the focus lying flat inside and turning in its own plane.
 - **Special looks.** `assets/goety_focuses/focus_display.json` gives some foci their own look inside the case (Crafting Focus is a crafting table, Biting Focus snapping fangs). Resource packs can add entries: `{"type": "item", "item": "<any item or block>"}` or `{"type": "fangs", "texture": "<texture>"}`, with optional `scale` and `spin`.
 
+## Thaumaturge foci in Goety wands
+
+The bridge also works the other way: a Thaumaturge focus can be socketed into Goety's Dark Wand or a Goety staff.
+
+- **Socketing.** Goety focus bags and packs, the Thaumaturge pouch seen from Goety's menu, and the wand's own focus slot all accept Thaumaturge foci. You pick them in Goety's focus menu as usual. Loose foci in the inventory are listed by Goety for Goety foci only.
+- **Casting.** The spell is cast by Thaumaturge's own spell engine, with the same style (instant / charged / channelled), power, charge time and cooldown as on a Thaumaturge wand. Spell parts still need their Thaumaturge research.
+- **Cost.** The vis cost is paid in soul energy instead, at the same `visPerSoul` rate (default 0.1 vis = 1 soul, at least 1 soul per cast).
+
 ## Requirements
 
 - Minecraft 1.21.1, NeoForge 21.1.265+

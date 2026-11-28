@@ -8,6 +8,7 @@ import com.Vivideru.Goety.common.network.server.SFocusBagSyncPacket;
 import net.minecraft.server.level.ServerPlayer;
 import com.leclowndu93150.thaumaturge.api.casters.FocusCaster;
 import com.leclowndu93150.thaumaturge.content.casters.FocusPouchItem;
+import com.leclowndu93150.thaumaturge.content.spell.item.FocusItems;
 import net.minecraft.world.entity.player.Player;
 import com.leclowndu93150.thaumaturge.compat.curio.ThaumaturgeCuriosCompat;
 import java.util.Collections;
@@ -64,6 +65,11 @@ public final class GoetyBags {
                 return;
             }
         }
+    }
+
+    /** A Goety focus or a Thaumaturge focus: both live in Goety bags now. */
+    public static boolean isAnyFocus(ItemStack stack) {
+        return stack.getItem() instanceof IFocus || ThaumaturgeOnGoetyWand.isThaumaturgeFocus(stack);
     }
 
     /** Sends Goety's bag contents to the client, as Goety itself does after a focus swap. */
@@ -182,7 +188,7 @@ public final class GoetyBags {
         FocusBagItemHandler bag = FocusBagItemHandler.get(ref.stack());
         for (int slot = 0; slot < bag.getSlots(); slot++) {
             ItemStack focus = bag.getStackInSlot(slot);
-            if (!(focus.getItem() instanceof IFocus) || !key.equals(GoetyBridge.sortKey(focus))) {
+            if (!isAnyFocus(focus) || !key.equals(FocusItems.sortKey(focus))) {
                 continue;
             }
             ItemStack picked = focus.copy();
@@ -198,9 +204,9 @@ public final class GoetyBags {
                     }
                 }
             }
-            if (current.getItem() instanceof IFocus && putBack >= 0) {
+            if (isAnyFocus(current) && putBack >= 0) {
                 bag.setStackInSlot(putBack, current.copy());
-            } else if (current.getItem() instanceof IFocus) {
+            } else if (isAnyFocus(current)) {
                 bag.setStackInSlot(slot, ItemStack.EMPTY);
                 if (!player.getInventory().add(current.copy())) {
                     player.drop(current.copy(), false);

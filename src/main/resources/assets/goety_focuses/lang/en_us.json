@@ -20,5 +20,6 @@
   "spell.goety_focuses.void.name": "Void Magic",
   "spell.goety_focuses.void.desc": "Casts the spell of the socketed Goety focus, paid in vis instead of soul energy.",
   "spell.goety_focuses.none.name": "Goety Magic",
-  "spell.goety_focuses.none.desc": "Casts the spell of the socketed Goety focus, paid in vis instead of soul energy."
+  "spell.goety_focuses.none.desc": "Casts the spell of the socketed Goety focus, paid in vis instead of soul energy.",
+  "message.goety_focuses.not_enough_souls": "Not enough soul energy (%s needed)"
 }

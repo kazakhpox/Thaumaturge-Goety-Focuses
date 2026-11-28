@@ -1,9 +1,8 @@
 package com.kazakhpox.goetyfocuses.mixin.client;
 
-import com.Polarice3.Goety.api.items.magic.IFocus;
 import com.Polarice3.Goety.common.items.handler.FocusBagItemHandler;
 import com.kazakhpox.goetyfocuses.GoetyBags;
-import com.kazakhpox.goetyfocuses.GoetyBridge;
+import com.leclowndu93150.thaumaturge.content.spell.item.FocusItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -32,8 +31,11 @@ public abstract class RadialFocusOverlayMixin {
         FocusBagItemHandler handler = FocusBagItemHandler.get(bag);
         for (int slot = 0; slot < handler.getSlots(); slot++) {
             ItemStack focus = handler.getStackInSlot(slot);
-            if (focus.getItem() instanceof IFocus) {
-                addEntry(GoetyBridge.sortKey(focus), GoetyBags.RADIAL_SLOT_BASE + slot, focus);
+            if (GoetyBags.isAnyFocus(focus)) {
+                String key = FocusItems.sortKey(focus);
+                if (key != null) {
+                    addEntry(key, GoetyBags.RADIAL_SLOT_BASE + slot, focus);
+                }
             }
         }
     }

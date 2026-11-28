@@ -20,5 +20,6 @@
   "spell.goety_focuses.void.name": "Магия пустоты",
   "spell.goety_focuses.void.desc": "Творит заклинание вставленного фокуса Goety, расплачиваясь висом вместо энергии душ.",
   "spell.goety_focuses.none.name": "Магия Goety",
-  "spell.goety_focuses.none.desc": "Творит заклинание вставленного фокуса Goety, расплачиваясь висом вместо энергии душ."
+  "spell.goety_focuses.none.desc": "Творит заклинание вставленного фокуса Goety, расплачиваясь висом вместо энергии душ.",
+  "message.goety_focuses.not_enough_souls": "Недостаточно энергии душ (нужно %s)"
 }

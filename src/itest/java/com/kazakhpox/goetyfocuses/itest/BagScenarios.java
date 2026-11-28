@@ -8,6 +8,15 @@ import com.Polarice3.Goety.utils.TotemFinder;
 import com.kazakhpox.goetyfocuses.GoetyBridge;
 import com.kazakhpox.goetyfocuses.GoetyFocuses;
 import com.kazakhpox.goetyfocuses.PouchFocusBag;
+import com.kazakhpox.goetyfocuses.ThaumaturgeOnGoetyWand;
+import com.leclowndu93150.thaumaturge.api.spell.CastStyle;
+import com.leclowndu93150.thaumaturge.api.spell.Spell;
+import com.leclowndu93150.thaumaturge.api.spell.SpellNode;
+import com.leclowndu93150.thaumaturge.api.spell.SpellSummary;
+import com.leclowndu93150.thaumaturge.api.spell.Spells;
+import com.leclowndu93150.thaumaturge.api.spell.part.SpellPart;
+import java.util.Optional;
+import net.minecraft.resources.ResourceKey;
 import com.leclowndu93150.thaumaturge.api.casters.FocusCaster;
 import com.leclowndu93150.thaumaturge.content.casters.FocusPouchItem;
 import com.mojang.authlib.GameProfile;
@@ -141,7 +150,68 @@ public final class BagScenarios {
         } else {
             fail("T4 goety menu shows no focus to swap to");
         }
+        reverseBridge(level, player);
         FakePlayerFactory.unloadLevel(level);
+    }
+
+    /** T5: a Thaumaturge focus picked into Goety's Dark Wand through Goety's own focus menu. */
+    private static void reverseBridge(ServerLevel level, Player player) {
+        ItemStack focus = item("thaumaturge:focus_1");
+        SpellNode heal = new SpellNode(ResourceKey.create(SpellPart.REGISTRY_KEY,
+                ResourceLocation.fromNamespaceAndPath("thaumaturge", "heal")), Optional.empty(), Map.of(), List.of());
+        SpellNode self = new SpellNode(ResourceKey.create(SpellPart.REGISTRY_KEY,
+                ResourceLocation.fromNamespaceAndPath("thaumaturge", "self")), Optional.empty(), Map.of(), List.of(heal));
+        Spells.setSpell(focus, new Spell(CastStyle.INSTANT,
+                new SpellNode(Spell.ORIGIN, Optional.empty(), Map.of(), List.of(self))));
+        ItemStack bag = com.kazakhpox.goetyfocuses.GoetyBags.goetyBag(player);
+        FocusBagItemHandler bagHandler = FocusBagItemHandler.get(bag);
+        if (!bagHandler.isItemValid(5, focus)) {
+            fail("T5 the Goety bag does not accept a Thaumaturge focus");
+            return;
+        }
+        bagHandler.setStackInSlot(5, focus);
+        player.setItemInHand(InteractionHand.MAIN_HAND, findStaff(player));
+        List<ItemStack> view = goetyMenuView(player);
+        int target = -1;
+        for (int i = 1; i < view.size(); i++) {
+            if (view.get(i).is(focus.getItem())) {
+                target = i;
+            }
+        }
+        log("T5 goety menu view: {} (thaumaturge focus at {})", names(view), target);
+        if (target < 0) {
+            fail("T5 Goety's focus menu does not show the Thaumaturge focus");
+            return;
+        }
+        CSwapFocusPacket.swapFocus(target, player);
+        ItemStack staff = player.getMainHandItem();
+        ItemStack socketed = ThaumaturgeOnGoetyWand.focusOf(staff);
+        dump(player, "T5 dark wand: picked the thaumaturge focus");
+        if (socketed.isEmpty()) {
+            fail("T5 the Dark Wand did not take the Thaumaturge focus (socket: "
+                    + name(SoulUsingItemHandler.get(staff).getSlot()) + ")");
+            return;
+        }
+        SpellSummary summary = Spells.analyze(Spells.spellOf(socketed), Spells.tierOf(socketed).orElse(null),
+                level.registryAccess(), player);
+        List<String> problems = new ArrayList<>();
+        summary.problems().forEach(p -> problems.add((p.fatal() ? "FATAL " : "") + p.message().getString()));
+        log("T5 spell vis={} souls={} cooldown={} problems={}", summary.vis(),
+                ThaumaturgeOnGoetyWand.souls(summary.vis()), summary.cooldown(), problems);
+        var result = staff.getItem().use(level, player, InteractionHand.MAIN_HAND);
+        log("T5 dark wand use -> {}", result.getResult());
+        if (result.getResult() == net.minecraft.world.InteractionResult.PASS) {
+            fail("T5 the Dark Wand ignored the Thaumaturge focus");
+        }
+    }
+
+    private static ItemStack findStaff(Player player) {
+        for (ItemStack s : player.getInventory().items) {
+            if (name(s).equals("goety:dark_wand")) {
+                return s;
+            }
+        }
+        return item("goety:dark_wand");
     }
 
     private static void equipBelt(Player player, ItemStack stack) {
