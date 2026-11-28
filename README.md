@@ -5,7 +5,7 @@ A NeoForge 1.21.1 addon that lets **Goety** magic foci be used in **Thaumaturge*
 ## How it works
 
 - **Selecting a focus.** Goety foci appear in Thaumaturge's focus radial menu and fit in the focus pouch. You pick and socket them exactly like Thaumaturge foci.
-- **Shared bags.** Thaumaturge's radial menu also lists the foci in your Goety focus bag, and Goety's focus menu also accepts Thaumaturge's focus pouch as a focus bag (showing the Goety foci in it), so either bag works with either mod's casters.
+- **Shared bags.** Thaumaturge's radial menu also lists the foci in your Goety focus bag, and Goety's focus menu also accepts Thaumaturge's focus pouch as a focus bag (showing the Goety foci in it), so either bag works with either mod's casters. A real Goety bag always takes precedence in Goety's menu; the pouch is used when you carry no Goety bag. Removing a Goety focus from a Thaumaturge caster puts it back into the Goety bag.
 - **Translation layer.** A socketed Goety focus is interpreted as a Thaumaturge spell: `origin -> goety_focuses:<school>`. There is one hidden effect spell part per Goety school (`data/goety_focuses/thaumaturge/spell_part`). Thaumaturge's own casting runs the spell, and the effect part performs the Goety spell itself with Goety's spell stats.
 - **Cast style** follows Goety's Dark Wand:
 

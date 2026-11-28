@@ -10,8 +10,8 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Thaumaturge's focus pouch seen as a Goety focus bag, so Goety's focus radial menu and swap work
- * with it. Only the Goety foci in the pouch are shown (a Thaumaturge focus cannot go into a Goety
- * staff); writes go straight back into the pouch.
+ * with it. Only the Goety foci and the empty slots of the pouch are visible (a Thaumaturge focus
+ * cannot go into a Goety staff); writes go straight back into the pouch.
  */
 public final class PouchFocusBag extends FocusBagItemHandler {
     private final ItemStack pouch;
@@ -24,7 +24,8 @@ public final class PouchFocusBag extends FocusBagItemHandler {
         NonNullList<ItemStack> contents = FocusPouchItem.getInventory(pouch);
         List<Integer> goety = new ArrayList<>();
         for (int i = 0; i < contents.size(); i++) {
-            if (contents.get(i).getItem() instanceof IFocus) {
+            // Goety foci, plus empty slots so Goety can put a staff's focus into the pouch.
+            if (contents.get(i).isEmpty() || contents.get(i).getItem() instanceof IFocus) {
                 goety.add(i);
             }
         }

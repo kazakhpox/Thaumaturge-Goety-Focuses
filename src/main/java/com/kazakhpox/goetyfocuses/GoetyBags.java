@@ -14,12 +14,57 @@ public final class GoetyBags {
     /** Radial-menu slot numbers for Goety bag entries; only shown, never sent to the server. */
     public static final int RADIAL_SLOT_BASE = 1_000_000;
 
+    /**
+     * Set while Goety looks for a bag a second time: Thaumaturge's pouch counts as a Goety bag only
+     * then, so a real Goety bag always wins and the pouch is a fallback.
+     */
+    public static final ThreadLocal<Boolean> POUCH_FALLBACK = ThreadLocal.withInitial(() -> false);
+
     private GoetyBags() {}
+
+    /** The player's real Goety bag (never the Thaumaturge pouch), or an empty reference. */
+    public static FocusBagBinding.BagReference goetyBagReference(Player player) {
+        FocusBagBinding.BagReference ref = TotemFinder.findBagReference(player);
+        if (ref == null || !ref.isPresent() || ref.stack().getItem() instanceof FocusPouchItem) {
+            return FocusBagBinding.BagReference.empty();
+        }
+        return ref;
+    }
+
+    /**
+     * Removing a Goety focus from a Thaumaturge caster puts it back into the Goety bag when there
+     * is room, rather than into the Thaumaturge pouch or the inventory.
+     *
+     * @return whether the focus went into the Goety bag
+     */
+    public static boolean removeToBag(ItemStack casterStack, Player player) {
+        if (!(casterStack.getItem() instanceof FocusCaster caster)) {
+            return false;
+        }
+        ItemStack current = caster.socketedFocus(casterStack);
+        if (!(current.getItem() instanceof IFocus)) {
+            return false;
+        }
+        FocusBagBinding.BagReference ref = goetyBagReference(player);
+        if (!ref.isPresent()) {
+            return false;
+        }
+        FocusBagItemHandler bag = FocusBagItemHandler.get(ref.stack());
+        for (int slot = 0; slot < bag.getSlots(); slot++) {
+            if (bag.getStackInSlot(slot).isEmpty() && bag.isItemValid(slot, current)) {
+                bag.setStackInSlot(slot, current.copy());
+                caster.socketFocus(casterStack, ItemStack.EMPTY);
+                ref.save();
+                return true;
+            }
+        }
+        return false;
+    }
 
     /** The player's Goety focus bag, if it is not a Thaumaturge pouch (Thaumaturge lists those itself). */
     public static ItemStack goetyBag(Player player) {
-        ItemStack bag = TotemFinder.findBag(player);
-        return bag == null || bag.isEmpty() || bag.getItem() instanceof FocusPouchItem ? ItemStack.EMPTY : bag;
+        FocusBagBinding.BagReference ref = goetyBagReference(player);
+        return ref.isPresent() ? ref.stack() : ItemStack.EMPTY;
     }
 
     /**
@@ -32,8 +77,8 @@ public final class GoetyBags {
         if (key == null || !(casterStack.getItem() instanceof FocusCaster caster)) {
             return false;
         }
-        FocusBagBinding.BagReference ref = TotemFinder.findBagReference(player);
-        if (ref == null || !ref.isPresent() || ref.stack().getItem() instanceof FocusPouchItem) {
+        FocusBagBinding.BagReference ref = goetyBagReference(player);
+        if (!ref.isPresent()) {
             return false;
         }
         FocusBagItemHandler bag = FocusBagItemHandler.get(ref.stack());
