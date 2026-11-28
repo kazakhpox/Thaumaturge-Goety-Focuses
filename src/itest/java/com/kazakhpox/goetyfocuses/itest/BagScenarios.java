@@ -52,8 +52,10 @@ public final class BagScenarios {
         MinecraftServer server = event.getServer();
         try {
             ServerLevel level = server.overworld();
-            for (String layout : List.of("both-in-inventory", "goety-bag-in-curios", "pouch-in-curios")) {
-                scenario(level, layout);
+            for (String bagId : List.of("goety:focus_bag", "goety:focus_pack")) {
+                for (String layout : List.of("both-in-inventory", "goety-bag-in-curios", "pouch-in-curios")) {
+                    scenario(level, layout, bagId);
+                }
             }
         } catch (Throwable t) {
             failures++;
@@ -67,15 +69,16 @@ public final class BagScenarios {
         return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)));
     }
 
-    private static void scenario(ServerLevel level, String layout) throws Exception {
-        log("===== layout {} =====", layout);
+    private static void scenario(ServerLevel level, String layout, String bagId) throws Exception {
+        log("===== {} / layout {} =====", bagId, layout);
         FakePlayer player = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "itest_" + layout));
         player.getInventory().clearContent();
         CuriosApi.getCuriosInventory(player).ifPresent(inv -> inv.getCurios().values()
                 .forEach(h -> { for (int i = 0; i < h.getSlots(); i++) h.getStacks().setStackInSlot(i, ItemStack.EMPTY); }));
 
-        ItemStack bag = item("goety:focus_bag");
-        FocusBagItemHandler.get(bag).setStackInSlot(0, item("goety:fireball_focus"));
+        ItemStack bag = item(bagId);
+        // Goety's own windows and code use slots 1.. only; slot 0 is hidden.
+        FocusBagItemHandler.get(bag).setStackInSlot(1, item("goety:fireball_focus"));
         ItemStack pouch = item("thaumaturge:focus_pouch");
         NonNullList<ItemStack> pouchItems = FocusPouchItem.getInventory(pouch);
         pouchItems.set(0, item("goety:soul_bolt_focus"));
@@ -120,7 +123,7 @@ public final class BagScenarios {
         List<ItemStack> view = goetyMenuView(player);
         log("goety menu view: {}", names(view));
         int target = -1;
-        for (int i = 0; i < view.size(); i++) {
+        for (int i = 1; i < view.size(); i++) { // Goety's menu ignores slot 0
             if (view.get(i).getItem() instanceof IFocus && !view.get(i).is(item("goety:biting_focus").getItem())) {
                 target = i;
             }
@@ -168,7 +171,7 @@ public final class BagScenarios {
         if (!(bag.getItem() instanceof FocusPouchItem)) {
             ItemStack pouch = com.kazakhpox.goetyfocuses.GoetyBags.findPouch(player);
             if (!pouch.isEmpty()) {
-                PouchFocusBag view = new PouchFocusBag(pouch);
+                PouchFocusBag view = new PouchFocusBag(pouch, false);
                 for (int i = 0; i < view.getSlots(); i++) {
                     out.add(view.getStackInSlot(i));
                 }
@@ -251,6 +254,10 @@ public final class BagScenarios {
     }
 
     private static void check(Player player, String focus, String step) {
+        ItemStack goetyBag = com.kazakhpox.goetyfocuses.GoetyBags.goetyBag(player);
+        if (!goetyBag.isEmpty() && !FocusBagItemHandler.get(goetyBag).getStackInSlot(0).isEmpty()) {
+            fail(step + ": a focus is in the hidden slot 0 of " + name(goetyBag));
+        }
         Map<String, Integer> t = totals(player);
         for (String f : List.of("goety:crafting_focus", "goety:fireball_focus", "goety:soul_bolt_focus")) {
             if (t.getOrDefault(f, 0) != 1) {

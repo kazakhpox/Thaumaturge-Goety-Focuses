@@ -44,6 +44,28 @@ public final class GoetyBags {
         OWNERS.put(bag, player);
     }
 
+    /**
+     * Goety reserves slot 0 of its focus bags and packs: its windows show slots 1.. only, and its
+     * own code starts at 1. Foci go into slots from here on.
+     */
+    public static final int FIRST_VISIBLE_SLOT = 1;
+
+    /** Moves a focus stuck in the hidden slot 0 (put there by older versions) into a visible slot. */
+    private static void rescueHiddenSlot(FocusBagItemHandler bag) {
+        ItemStack hidden = bag.getStackInSlot(0);
+        if (!(hidden.getItem() instanceof IFocus)) {
+            return;
+        }
+        for (int slot = FIRST_VISIBLE_SLOT; slot < bag.getSlots(); slot++) {
+            if (bag.getStackInSlot(slot).isEmpty()) {
+                bag.setStackInSlot(slot, hidden.copy());
+                bag.setStackInSlot(0, ItemStack.EMPTY);
+                GoetyFocuses.LOGGER.info("Moved {} out of the hidden slot 0 of a Goety bag into slot {}", hidden, slot);
+                return;
+            }
+        }
+    }
+
     /** Sends Goety's bag contents to the client, as Goety itself does after a focus swap. */
     private static void syncToClient(Player player, ItemStack bag) {
         if (player instanceof ServerPlayer serverPlayer) {
@@ -82,7 +104,7 @@ public final class GoetyBags {
                 || !(bagStack.getCapability(Capabilities.ItemHandler.ITEM) instanceof FocusBagItemHandler bag)) {
             return null;
         }
-        return new CombinedFocusBag(bagStack, bag, new PouchFocusBag(pouch));
+        return new CombinedFocusBag(bagStack, bag, new PouchFocusBag(pouch, false));
     }
 
     private static boolean fromCombiningCaller() {
@@ -120,7 +142,8 @@ public final class GoetyBags {
             return false;
         }
         FocusBagItemHandler bag = FocusBagItemHandler.get(ref.stack());
-        for (int slot = 0; slot < bag.getSlots(); slot++) {
+        rescueHiddenSlot(bag);
+        for (int slot = FIRST_VISIBLE_SLOT; slot < bag.getSlots(); slot++) {
             if (bag.getStackInSlot(slot).isEmpty() && bag.isItemValid(slot, current)) {
                 bag.setStackInSlot(slot, current.copy());
                 caster.socketFocus(casterStack, ItemStack.EMPTY);
@@ -164,8 +187,24 @@ public final class GoetyBags {
             }
             ItemStack picked = focus.copy();
             ItemStack current = caster.socketedFocus(casterStack);
-            if (current.getItem() instanceof IFocus) {
-                bag.setStackInSlot(slot, current.copy());
+            int putBack = slot;
+            if (putBack < FIRST_VISIBLE_SLOT) {
+                // Picked from the hidden slot: the old focus goes to a visible free slot instead.
+                bag.setStackInSlot(slot, ItemStack.EMPTY);
+                putBack = -1;
+                for (int s2 = FIRST_VISIBLE_SLOT; s2 < bag.getSlots() && putBack < 0; s2++) {
+                    if (bag.getStackInSlot(s2).isEmpty()) {
+                        putBack = s2;
+                    }
+                }
+            }
+            if (current.getItem() instanceof IFocus && putBack >= 0) {
+                bag.setStackInSlot(putBack, current.copy());
+            } else if (current.getItem() instanceof IFocus) {
+                bag.setStackInSlot(slot, ItemStack.EMPTY);
+                if (!player.getInventory().add(current.copy())) {
+                    player.drop(current.copy(), false);
+                }
             } else {
                 bag.setStackInSlot(slot, ItemStack.EMPTY);
                 if (!current.isEmpty() && !player.getInventory().add(current.copy())) {
@@ -173,6 +212,7 @@ public final class GoetyBags {
                 }
             }
             caster.socketFocus(casterStack, picked);
+            rescueHiddenSlot(bag);
             ref.save();
             syncToClient(player, ref.stack());
             GoetyFocuses.LOGGER.info("Swapped {} out of Goety bag {} slot {} into {}, put back {}", picked,
