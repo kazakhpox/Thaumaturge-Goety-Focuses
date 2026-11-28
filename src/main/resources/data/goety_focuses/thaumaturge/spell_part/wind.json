@@ -1,0 +1,11 @@
+{
+  "behavior": {
+    "type": "goety_focuses:goety_spell"
+  },
+  "icon": "thaumaturge:textures/foci/air.png",
+  "color": 15267312,
+  "complexity": 1,
+  "aspect": "thaumaturge:aer",
+  "hidden": true,
+  "fx": "thaumaturge:gust"
+}

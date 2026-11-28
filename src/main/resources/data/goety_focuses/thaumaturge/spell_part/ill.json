@@ -1,0 +1,11 @@
+{
+  "behavior": {
+    "type": "goety_focuses:goety_spell"
+  },
+  "icon": "thaumaturge:textures/foci/bolt.png",
+  "color": 9211020,
+  "complexity": 1,
+  "aspect": "thaumaturge:ordo",
+  "hidden": true,
+  "fx": "thaumaturge:spark"
+}

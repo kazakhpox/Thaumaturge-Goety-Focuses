@@ -1,0 +1,11 @@
+{
+  "behavior": {
+    "type": "goety_focuses:goety_spell"
+  },
+  "icon": "thaumaturge:textures/foci/primal.png",
+  "color": 13148927,
+  "complexity": 1,
+  "aspect": "thaumaturge:ordo",
+  "hidden": true,
+  "fx": "thaumaturge:sparkle"
+}

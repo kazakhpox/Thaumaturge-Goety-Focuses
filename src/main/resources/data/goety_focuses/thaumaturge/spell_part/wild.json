@@ -1,0 +1,11 @@
+{
+  "behavior": {
+    "type": "goety_focuses:goety_spell"
+  },
+  "icon": "thaumaturge:textures/foci/harvest.png",
+  "color": 6142783,
+  "complexity": 1,
+  "aspect": "thaumaturge:terra",
+  "hidden": true,
+  "fx": "thaumaturge:leaf"
+}

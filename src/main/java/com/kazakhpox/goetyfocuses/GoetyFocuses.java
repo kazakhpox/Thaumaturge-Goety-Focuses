@@ -2,7 +2,12 @@ package com.kazakhpox.goetyfocuses;
 
 import com.Polarice3.Goety.api.items.magic.IWand;
 import com.leclowndu93150.thaumaturge.api.casters.FocusCaster;
+import com.leclowndu93150.thaumaturge.api.spell.behavior.SpellBehaviorType;
+import com.leclowndu93150.thaumaturge.api.spell.part.SpellPartKind;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.MapCodec;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
@@ -15,15 +20,24 @@ import org.slf4j.Logger;
 
 /**
  * Lets Goety magic foci be socketed into Thaumaturge wands, staves, sceptres and Caster's
- * Gauntlets, and makes their spells cost vis instead of soul energy.
+ * Gauntlets. Each Goety focus is interpreted as a Thaumaturge spell (see {@link GoetyBridge}),
+ * so Thaumaturge's own casting runs it and charges vis instead of soul energy.
  */
 @Mod(GoetyFocuses.MODID)
 public final class GoetyFocuses {
     public static final String MODID = "goety_focuses";
     public static final Logger LOGGER = LogUtils.getLogger();
 
+    public static final DeferredRegister<SpellBehaviorType<?>> BEHAVIORS =
+            DeferredRegister.create(SpellBehaviorType.REGISTRY_KEY, MODID);
+    /** The effect behaviour all {@code goety_focuses:<school>} spell parts use. */
+    public static final DeferredHolder<SpellBehaviorType<?>, SpellBehaviorType<GoetySpellBehavior>> GOETY_SPELL =
+            BEHAVIORS.register("goety_spell",
+                    () -> new SpellBehaviorType<>(SpellPartKind.EFFECT, MapCodec.unit(GoetySpellBehavior.INSTANCE)));
+
     public GoetyFocuses(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
+        BEHAVIORS.register(modBus);
         modBus.addListener(this::registerCapabilities);
     }
 

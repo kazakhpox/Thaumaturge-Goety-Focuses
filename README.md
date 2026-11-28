@@ -5,22 +5,26 @@ A NeoForge 1.21.1 addon that lets **Goety** magic foci be used in **Thaumaturge*
 ## How it works
 
 - **Selecting a focus.** Goety foci appear in Thaumaturge's focus radial menu and fit in the focus pouch. You pick and socket them exactly like Thaumaturge foci.
-- **Casting.** With a Goety focus socketed, the caster behaves like Goety's Dark Wand: instant spells, charged spells, channelled spells, summons and cooldowns all run on Goety's own logic.
-- **Vis cost.** Every soul-energy check and payment is converted to vis at `visPerSoul` (server config, default `0.1` vis per soul). The cost is paid from the primal aspects that match the spell's school:
+- **Translation layer.** A socketed Goety focus is interpreted as a Thaumaturge spell: `origin -> goety_focuses:<school>`. There is one hidden effect spell part per Goety school (`data/goety_focuses/thaumaturge/spell_part`). Thaumaturge's own casting runs the spell, and the effect part performs the Goety spell itself with Goety's spell stats.
+- **Cast style** follows the Goety spell:
 
-  | Goety school | Aspects |
+  | Goety spell | Thaumaturge style |
   |---|---|
-  | Necromancy | Perditio, Terra |
+  | no cast time | instant |
+  | has a cast time | charged (hold for the Goety cast time, then release) |
+  | charging / breathing spells (volleys, breaths) | channelled (one Goety shot per Goety shot interval) |
+
+- **Vis cost.** The Goety soul cost is converted at `visPerSoul` (server config, default `0.1` vis per soul) and shown in Thaumaturge's HUD. Cooldowns come from the Goety spell.
+- **Aspects.** The vis is paid in the primal aspect of the spell's school:
+
+  | Goety school | Aspect |
+  |---|---|
+  | Necromancy, Void | Perditio |
   | Nether | Ignis |
-  | Illager | Perditio, Ordo |
-  | Frost | Aqua |
-  | Geomancy | Terra |
-  | Wind | Aer |
-  | Storm | Aer, Ignis |
-  | Abyss | Aqua, Perditio |
-  | Wild | Terra, Aqua |
-  | Void | Perditio, Ordo |
-  | other | all six primals |
+  | Illager, other | Ordo |
+  | Frost, Abyss | Aqua |
+  | Geomancy, Wild | Terra |
+  | Wind, Storm | Aer |
 
   The caster's caps (finger caps on a gauntlet) and vis discounts apply as usual. Creative-mode players cast for free.
 - **Wand look.** The focus colour on the wand or gauntlet follows the spell's school.

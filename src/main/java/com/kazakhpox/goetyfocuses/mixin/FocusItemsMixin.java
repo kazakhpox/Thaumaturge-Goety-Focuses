@@ -1,7 +1,7 @@
 package com.kazakhpox.goetyfocuses.mixin;
 
 import com.Polarice3.Goety.api.items.magic.IFocus;
-import com.kazakhpox.goetyfocuses.GoetyCasting;
+import com.kazakhpox.goetyfocuses.GoetyBridge;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -27,7 +27,7 @@ public abstract class FocusItemsMixin {
     @Inject(method = "sortKey", at = @At("HEAD"), cancellable = true)
     private static void goetyFocuses$sortKey(ItemStack focus, CallbackInfoReturnable<String> cir) {
         if (focus.getItem() instanceof IFocus) {
-            cir.setReturnValue(GoetyCasting.sortKey(focus));
+            cir.setReturnValue(GoetyBridge.sortKey(focus));
         }
     }
 
@@ -35,7 +35,7 @@ public abstract class FocusItemsMixin {
     private static void goetyFocuses$color(ItemStack focus, HolderLookup.Provider registries,
             CallbackInfoReturnable<Integer> cir) {
         if (focus.getItem() instanceof IFocus) {
-            cir.setReturnValue(GoetyCasting.colorFor(focus));
+            cir.setReturnValue(GoetyBridge.colorOf(focus));
         }
     }
 }

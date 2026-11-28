@@ -1,0 +1,11 @@
+{
+  "behavior": {
+    "type": "goety_focuses:goety_spell"
+  },
+  "icon": "thaumaturge:textures/foci/fire.png",
+  "color": 16738847,
+  "complexity": 1,
+  "aspect": "thaumaturge:ignis",
+  "hidden": true,
+  "fx": "thaumaturge:flame"
+}
