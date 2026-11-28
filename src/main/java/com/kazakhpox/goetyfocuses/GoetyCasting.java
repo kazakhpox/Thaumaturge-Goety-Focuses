@@ -117,6 +117,19 @@ public final class GoetyCasting {
         };
     }
 
+    /** Stable radial-menu key for a Goety focus (see FocusItemsMixin#sortKey). */
+    public static String sortKey(ItemStack focus) {
+        StringBuilder key = new StringBuilder(focus.getItem().getDescriptionId());
+        if (focus.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)) {
+            key.append('|').append(focus.getHoverName().getString());
+        }
+        focus.getTagEnchantments().entrySet().stream()
+                .map(e -> e.getKey().getRegisteredName() + "=" + e.getIntValue())
+                .sorted()
+                .forEach(s -> key.append('|').append(s));
+        return key.toString();
+    }
+
     /** Focus colour by school, used by Thaumaturge's wand renderer and HUD. */
     public static int colorFor(ItemStack focus) {
         if (!(focus.getItem() instanceof IFocus f) || f.getSpell() == null) {

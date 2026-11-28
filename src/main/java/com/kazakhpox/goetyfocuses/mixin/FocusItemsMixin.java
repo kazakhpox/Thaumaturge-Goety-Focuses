@@ -19,6 +19,18 @@ public abstract class FocusItemsMixin {
         }
     }
 
+    /**
+     * The radial menu and the server's focus swap only list foci with a sort key, and Thaumaturge
+     * builds it from its own spell, which a Goety focus does not have. Give Goety foci a key that is
+     * identical on client and server: focus type, custom name and enchantments.
+     */
+    @Inject(method = "sortKey", at = @At("HEAD"), cancellable = true)
+    private static void goetyFocuses$sortKey(ItemStack focus, CallbackInfoReturnable<String> cir) {
+        if (focus.getItem() instanceof IFocus) {
+            cir.setReturnValue(GoetyCasting.sortKey(focus));
+        }
+    }
+
     @Inject(method = "color", at = @At("HEAD"), cancellable = true)
     private static void goetyFocuses$color(ItemStack focus, HolderLookup.Provider registries,
             CallbackInfoReturnable<Integer> cir) {
