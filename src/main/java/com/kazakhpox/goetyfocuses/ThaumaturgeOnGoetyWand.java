@@ -158,6 +158,7 @@ public final class ThaumaturgeOnGoetyWand {
             return 0;
         }
         double perSoul = Math.max(1.0E-6, Config.VIS_PER_SOUL.get());
-        return Math.max(1, (int) Math.ceil(vis / perSoul));
+        // Small tolerance: 0.8 vis / 0.1 is 8.000001 in floating point and must cost 8, not 9.
+        return Math.max(1, (int) Math.ceil(vis / perSoul - 1.0E-4));
     }
 }
