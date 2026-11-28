@@ -1,7 +1,6 @@
 package com.kazakhpox.goetyfocuses;
 
 import com.Polarice3.Goety.api.items.magic.IFocus;
-import com.Polarice3.Goety.common.items.handler.FocusBagItemHandler;
 import com.leclowndu93150.thaumaturge.content.casters.FocusPouchItem;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,13 +12,13 @@ import net.minecraft.world.item.ItemStack;
  * with it. Only the Goety foci and the empty slots of the pouch are visible (a Thaumaturge focus
  * cannot go into a Goety staff); writes go straight back into the pouch.
  */
-public final class PouchFocusBag extends FocusBagItemHandler {
+public final class PouchFocusBag extends SlotViewBag {
     private final ItemStack pouch;
     /** Pouch slots holding Goety foci, as they were when this view was made. */
     private final int[] slots;
 
     public PouchFocusBag(ItemStack pouch) {
-        super(pouch, 1);
+        super(pouch);
         this.pouch = pouch;
         NonNullList<ItemStack> contents = FocusPouchItem.getInventory(pouch);
         List<Integer> goety = new ArrayList<>();
@@ -56,21 +55,7 @@ public final class PouchFocusBag extends FocusBagItemHandler {
     }
 
     @Override
-    public NonNullList<ItemStack> getContents() {
-        NonNullList<ItemStack> out = NonNullList.withSize(slots.length, ItemStack.EMPTY);
-        for (int i = 0; i < slots.length; i++) {
-            out.set(i, getStackInSlot(i));
-        }
-        return out;
-    }
-
-    @Override
     public boolean isItemValid(int slot, ItemStack stack) {
         return stack.getItem() instanceof IFocus;
-    }
-
-    @Override
-    protected void onContentsChanged(int slot) {
-        // Stored in the pouch itself.
     }
 }

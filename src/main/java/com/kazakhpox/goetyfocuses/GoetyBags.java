@@ -7,7 +7,14 @@ import com.Vivideru.Goety.common.items.magic.FocusBagBinding;
 import com.leclowndu93150.thaumaturge.api.casters.FocusCaster;
 import com.leclowndu93150.thaumaturge.content.casters.FocusPouchItem;
 import net.minecraft.world.entity.player.Player;
+import com.leclowndu93150.thaumaturge.compat.curio.ThaumaturgeCuriosCompat;
+import java.util.Collections;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import org.jetbrains.annotations.Nullable;
 
 /** Goety focus bag → Thaumaturge casters: listing for the radial menu and the server-side swap. */
 public final class GoetyBags {
@@ -20,7 +27,61 @@ public final class GoetyBags {
      */
     public static final ThreadLocal<Boolean> POUCH_FALLBACK = ThreadLocal.withInitial(() -> false);
 
+    /** Which player each Goety bag found by Goety's TotemFinder belongs to (identity keys). */
+    private static final Map<ItemStack, Player> OWNERS = Collections.synchronizedMap(new WeakHashMap<>());
+    /** Goety code that should see the Goety bag and the Thaumaturge pouch as one bag. */
+    private static final Set<String> COMBINING_CALLERS = Set.of(
+            "com.Polarice3.Goety.client.gui.screen.inventory.FocusRadialMenuScreen",
+            "com.Polarice3.Goety.common.network.client.focus.CSwapFocusPacket",
+            "com.Polarice3.Goety.common.network.client.focus.CAddFocusToBagPacket",
+            "com.Polarice3.Goety.utils.TotemFinder");
+
     private GoetyBags() {}
+
+    public static void rememberOwner(ItemStack bag, Player player) {
+        OWNERS.put(bag, player);
+    }
+
+    /** The player's Thaumaturge focus pouch: inventory first, then Curios slots. */
+    public static ItemStack findPouch(Player player) {
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.getItem() instanceof FocusPouchItem) {
+                return stack;
+            }
+        }
+        for (ThaumaturgeCuriosCompat.CurioPouchRef ref :
+                ThaumaturgeCuriosCompat.equippedPouches(player, s -> s.getItem() instanceof FocusPouchItem)) {
+            return ref.stack();
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /**
+     * For Goety's focus menu and swap: the Goety bag plus the player's Thaumaturge pouch, or null
+     * to use the bag alone.
+     */
+    public static @Nullable FocusBagItemHandler combined(ItemStack bagStack) {
+        if (bagStack.getItem() instanceof FocusPouchItem || !fromCombiningCaller()) {
+            return null;
+        }
+        Player owner = OWNERS.get(bagStack);
+        if (owner == null) {
+            return null;
+        }
+        ItemStack pouch = findPouch(owner);
+        if (pouch.isEmpty()
+                || !(bagStack.getCapability(Capabilities.ItemHandler.ITEM) instanceof FocusBagItemHandler bag)) {
+            return null;
+        }
+        return new CombinedFocusBag(bagStack, bag, new PouchFocusBag(pouch));
+    }
+
+    private static boolean fromCombiningCaller() {
+        return StackWalker.getInstance().walk(frames -> frames.limit(16)
+                .map(StackWalker.StackFrame::getClassName)
+                .anyMatch(name -> COMBINING_CALLERS.contains(name)
+                        || name.startsWith("com.Polarice3.Goety.client.gui.screen.inventory.FocusRadialMenuScreen$")));
+    }
 
     /** The player's real Goety bag (never the Thaumaturge pouch), or an empty reference. */
     public static FocusBagBinding.BagReference goetyBagReference(Player player) {
@@ -55,9 +116,13 @@ public final class GoetyBags {
                 bag.setStackInSlot(slot, current.copy());
                 caster.socketFocus(casterStack, ItemStack.EMPTY);
                 ref.save();
+                GoetyFocuses.LOGGER.info("Removed {} from {} into Goety bag {} slot {}", current, casterStack,
+                        ref.stack(), slot);
                 return true;
             }
         }
+        GoetyFocuses.LOGGER.info("Goety bag {} is full, {} goes where Thaumaturge puts removed foci",
+                ref.stack(), current);
         return false;
     }
 

@@ -16,7 +16,11 @@ public abstract class TotemFinderMixin {
     private static void goetyFocuses$pouchFallback(Player player,
             CallbackInfoReturnable<FocusBagBinding.BagReference> cir) {
         FocusBagBinding.BagReference found = cir.getReturnValue();
-        if ((found != null && found.isPresent()) || GoetyBags.POUCH_FALLBACK.get()) {
+        if (found != null && found.isPresent()) {
+            GoetyBags.rememberOwner(found.stack(), player);
+            return;
+        }
+        if (GoetyBags.POUCH_FALLBACK.get()) {
             return;
         }
         GoetyBags.POUCH_FALLBACK.set(true);
