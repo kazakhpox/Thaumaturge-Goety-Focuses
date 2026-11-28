@@ -1,0 +1,5 @@
+{
+  "_comment": "Special looks for foci inside the case. type 'item': any item or block; type 'fangs': snapping evoker-style fangs. scale multiplies the default size, spin (default true) turns the display.",
+  "goety:crafting_focus": { "type": "item", "item": "minecraft:crafting_table", "scale": 0.8 },
+  "goety:biting_focus": { "type": "fangs", "texture": "minecraft:textures/entity/illager/evoker_fangs.png" }
+}

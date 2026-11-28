@@ -16,9 +16,8 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class GoetyFocusWandRenderer {
     private static final float PX = 1.0F / 16.0F;
-    /** Thaumaturge's focus box: 6 px tall at scale 0.5 (wand), 0.5525 x 0.525 lifted (staff). */
-    private static final float STAFF_MODEL_SHIFT = 0.2F;
-    private static final float STAFF_FOCUS_LIFT = -0.0475F;
+    /** Space between the cap end and the case, in pixels. */
+    private static final float CASE_GAP = 0.25F;
     /** Case edge, in pixels of the wand model. */
     private static final float WAND_CASE = 4.0F;
     private static final float STAFF_CASE = 4.5F;
@@ -36,15 +35,16 @@ public final class GoetyFocusWandRenderer {
         PoseStack pose = ctx.poseStack();
         MultiBufferSource buffers = ctx.buffers();
         // The wand without Thaumaturge's own coloured focus box: the case takes its place.
-        WandItemSpecialRenderer.submitParts(
-                new WandItemSpecialRenderer.WandArg(ctx.cap(), ctx.rod(), ctx.sceptre(), false, ctx.focusColor()),
-                pose, buffers, ctx.light(), ctx.firstPersonHand());
+        WandItemSpecialRenderer.WandArg bare =
+                new WandItemSpecialRenderer.WandArg(ctx.cap(), ctx.rod(), ctx.sceptre(), false, ctx.focusColor());
+        WandItemSpecialRenderer.submitParts(bare, pose, buffers, ctx.light(), ctx.firstPersonHand());
 
         ItemStack focus = ((FocusCaster) ctx.stack().getItem()).socketedFocus(ctx.stack());
         boolean staff = ctx.rod().staff();
         float edge = (staff ? STAFF_CASE : WAND_CASE) * PX;
-        // The model is flipped (tip towards -Y); the case sits on the tip, centred half an edge out.
-        float centreY = (staff ? STAFF_MODEL_SHIFT + STAFF_FOCUS_LIFT : 0.0F) - edge / 2.0F;
+        // The model is flipped (tip towards -Y). The case sits on the very end of the caps, so it
+        // is not sunk into them and the whole focus inside stays visible.
+        float centreY = WandItemSpecialRenderer.tipModelY(bare) - CASE_GAP * PX - edge / 2.0F;
         pose.pushPose();
         pose.translate(0.0F, centreY, 0.0F);
         pose.pushPose();

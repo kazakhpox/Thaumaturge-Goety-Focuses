@@ -6,14 +6,18 @@ A NeoForge 1.21.1 addon that lets **Goety** magic foci be used in **Thaumaturge*
 
 - **Selecting a focus.** Goety foci appear in Thaumaturge's focus radial menu and fit in the focus pouch. You pick and socket them exactly like Thaumaturge foci.
 - **Translation layer.** A socketed Goety focus is interpreted as a Thaumaturge spell: `origin -> goety_focuses:<school>`. There is one hidden effect spell part per Goety school (`data/goety_focuses/thaumaturge/spell_part`). Thaumaturge's own casting runs the spell, and the effect part performs the Goety spell itself with Goety's spell stats.
-- **Cast style** follows the Goety spell:
+- **Cast style** follows Goety's Dark Wand:
 
   | Goety spell | Thaumaturge style |
   |---|---|
   | no cast time | instant |
-  | has a cast time | charged (hold for the Goety cast time, then release) |
-  | charging / breathing spells (volleys, breaths) | channelled (one Goety shot per Goety shot interval) |
+  | has a cast time | charged: hold, it fires by itself when Goety's cast time is reached |
+  | charging spells (Feasting, Steam) | channelled: one shot every Goety cooldown, at most Goety's number of shots |
+  | ever-charging and breath spells | channelled: one result every Goety cooldown while held |
+  | touch spells (Banish, Charge, Recall) | instant, on the entity under the crosshair |
+  | block spells (Pulverize, Rotation, Tunnel) | instant, on the block under the crosshair (Ignite: entity first, else block) |
 
+  While a spell is held, its per-tick Goety logic (sounds, breath, channel effects) runs as on the Dark Wand.
 - **Vis cost.** The Goety soul cost is converted at `visPerSoul` (server config, default `0.1` vis per soul) and shown in Thaumaturge's HUD. Cooldowns come from the Goety spell.
 - **Aspects.** The vis is paid in the primal aspect of the spell's school:
 
@@ -27,7 +31,8 @@ A NeoForge 1.21.1 addon that lets **Goety** magic foci be used in **Thaumaturge*
   | Wind, Storm | Aer |
 
   The caster's caps (finger caps on a gauntlet) and vis discounts apply as usual. Creative-mode players cast for free.
-- **Wand look.** A socketed Goety focus is shown at the wand tip like on Goety's Dark Wand: a translucent, purple-framed case with the focus itself slowly turning inside. On a Caster's Gauntlet the case replaces the pulsing focus on the back of the hand, and the focus floats and turns beside it.
+- **Look.** A socketed Goety focus is shown like on Goety's Dark Wand: a translucent, purple-framed case with the focus slowly turning inside, at the wand tip or on the back of a Caster's Gauntlet.
+- **Special looks.** `assets/goety_focuses/focus_display.json` gives some foci their own look inside the case (Crafting Focus is a crafting table, Biting Focus snapping fangs). Resource packs can add entries: `{"type": "item", "item": "<any item or block>"}` or `{"type": "fangs", "texture": "<texture>"}`, with optional `scale` and `spin`.
 
 ## Requirements
 

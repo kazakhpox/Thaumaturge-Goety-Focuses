@@ -42,6 +42,9 @@ public final class GoetyFocuses {
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) ->
                     com.kazakhpox.goetyfocuses.client.GoetyFocusWandRenderer.register());
+            modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) ->
+                    e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
+                            com.kazakhpox.goetyfocuses.client.FocusDisplays::reload));
         }
     }
 

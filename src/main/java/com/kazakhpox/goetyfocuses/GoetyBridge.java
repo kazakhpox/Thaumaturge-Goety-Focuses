@@ -1,7 +1,9 @@
 package com.kazakhpox.goetyfocuses;
 
 import com.Polarice3.Goety.api.items.magic.IFocus;
+import com.Polarice3.Goety.api.magic.IBlockSpell;
 import com.Polarice3.Goety.api.magic.IChargingSpell;
+import com.Polarice3.Goety.api.magic.ITouchSpell;
 import com.Polarice3.Goety.api.magic.ISpell;
 import com.Polarice3.Goety.api.magic.SpellType;
 import java.util.Locale;
@@ -34,6 +36,7 @@ public final class GoetyBridge {
     public static final String CAST = "goety_cast";
     public static final String COOLDOWN = "goety_cooldown";
     public static final String PULSE = "goety_pulse";
+    public static final String SHOTS = "goety_shots";
 
     private static final Map<Item, Optional<Spell>> CACHE = new ConcurrentHashMap<>();
 
@@ -65,11 +68,17 @@ public final class GoetyBridge {
         int cast = Math.max(0, spell.defaultCastDuration());
         CastStyle style;
         int pulse = 1;
+        int shots = 0;
         if (spell instanceof IChargingSpell charging) {
+            // Goety's Dark Wand fires a charging spell once every Cooldown() ticks while held,
+            // at most shotsNumber() times unless it charges forever.
             style = CastStyle.CHANNELED;
-            pulse = Math.max(1, charging.everCharge() ? charging.Cooldown() : charging.defaultCastUp());
+            pulse = Math.max(1, charging.Cooldown());
+            shots = charging.everCharge() ? 0 : Math.max(0, charging.shotsNumber());
+        } else if (spell instanceof ITouchSpell || spell instanceof IBlockSpell) {
+            style = CastStyle.INSTANT; // aimed at the entity or block under the crosshair
         } else if (cast > 0) {
-            style = CastStyle.CHARGED;
+            style = CastStyle.CHARGED; // released automatically once Goety's cast time is reached
         } else {
             style = CastStyle.INSTANT;
         }
@@ -81,10 +90,17 @@ public final class GoetyBridge {
                         SOULS, Math.max(0, spell.defaultSoulCost()),
                         CAST, cast,
                         COOLDOWN, Math.max(0, spell.defaultSpellCooldown()),
-                        PULSE, pulse),
+                        PULSE, pulse,
+                        SHOTS, shots),
                 List.of());
         SpellNode root = new SpellNode(Spell.ORIGIN, Optional.empty(), Map.of(), List.of(effect));
         return new Spell(style, root);
+    }
+
+    /** The translated spell's node carrying the Goety values, or null. */
+    public static @Nullable SpellNode goetyNode(ItemStack focus) {
+        Spell spell = translate(focus);
+        return spell == null || spell.root().children().isEmpty() ? null : spell.root().children().get(0);
     }
 
     /** The Thaumaturge caster the entity is casting the Goety focus from. */
