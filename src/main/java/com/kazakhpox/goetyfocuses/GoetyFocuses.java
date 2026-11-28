@@ -61,5 +61,11 @@ public final class GoetyFocuses {
             }
         }
         LOGGER.info("Goety foci enabled on {} Thaumaturge casters", count);
+        // Goety's focus radial menu and swap can use Thaumaturge's focus pouch as a focus bag.
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (item instanceof com.leclowndu93150.thaumaturge.content.casters.FocusPouchItem) {
+                event.registerItem(Capabilities.ItemHandler.ITEM, (stack, ctx) -> new PouchFocusBag(stack), item);
+            }
+        }
     }
 }

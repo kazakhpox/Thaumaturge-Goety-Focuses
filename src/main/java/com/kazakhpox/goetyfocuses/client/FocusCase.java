@@ -48,8 +48,16 @@ public final class FocusCase {
      * The focus item, turning around the current Y axis and bobbing by {@code bob} units.
      * {@code size} is the item's edge in the current units.
      */
+    /** How the focus turns: around the vertical axis (wand), or in its own plane facing out (gauntlet). */
+    public enum Spin { UPRIGHT, FACE }
+
     public static void drawFocus(PoseStack pose, MultiBufferSource buffers, ItemStack focus, float size, float bob,
             int light) {
+        drawFocus(pose, buffers, focus, size, bob, light, Spin.UPRIGHT);
+    }
+
+    public static void drawFocus(PoseStack pose, MultiBufferSource buffers, ItemStack focus, float size, float bob,
+            int light, Spin axis) {
         float ticks = ticks();
         FocusDisplays.Display display = FocusDisplays.of(focus);
         boolean spin = display == null || display.spin();
@@ -57,7 +65,7 @@ public final class FocusCase {
         pose.pushPose();
         pose.translate(0.0F, (float) Math.sin(ticks * BOB_SPEED) * bob, 0.0F);
         if (spin) {
-            pose.mulPose(Axis.YP.rotationDegrees(ticks * DEGREES_PER_TICK));
+            pose.mulPose((axis == Spin.FACE ? Axis.ZP : Axis.YP).rotationDegrees(ticks * DEGREES_PER_TICK));
         }
         pose.scale(size * scale, size * scale, size * scale);
         Minecraft mc = Minecraft.getInstance();

@@ -5,6 +5,7 @@ A NeoForge 1.21.1 addon that lets **Goety** magic foci be used in **Thaumaturge*
 ## How it works
 
 - **Selecting a focus.** Goety foci appear in Thaumaturge's focus radial menu and fit in the focus pouch. You pick and socket them exactly like Thaumaturge foci.
+- **Shared bags.** Thaumaturge's radial menu also lists the foci in your Goety focus bag, and Goety's focus menu also accepts Thaumaturge's focus pouch as a focus bag (showing the Goety foci in it), so either bag works with either mod's casters.
 - **Translation layer.** A socketed Goety focus is interpreted as a Thaumaturge spell: `origin -> goety_focuses:<school>`. There is one hidden effect spell part per Goety school (`data/goety_focuses/thaumaturge/spell_part`). Thaumaturge's own casting runs the spell, and the effect part performs the Goety spell itself with Goety's spell stats.
 - **Cast style** follows Goety's Dark Wand:
 
@@ -31,7 +32,7 @@ A NeoForge 1.21.1 addon that lets **Goety** magic foci be used in **Thaumaturge*
   | Wind, Storm | Aer |
 
   The caster's caps (finger caps on a gauntlet) and vis discounts apply as usual. Creative-mode players cast for free.
-- **Look.** A socketed Goety focus is shown like on Goety's Dark Wand: a translucent, purple-framed case with the focus slowly turning inside, at the wand tip or on the back of a Caster's Gauntlet.
+- **Look.** A socketed Goety focus is shown like on Goety's Dark Wand: a translucent, purple-framed case with the focus slowly turning inside, at the wand tip; on a Caster's Gauntlet the case takes the place of the normal focus on the back of the hand, with the focus lying flat inside and turning in its own plane.
 - **Special looks.** `assets/goety_focuses/focus_display.json` gives some foci their own look inside the case (Crafting Focus is a crafting table, Biting Focus snapping fangs). Resource packs can add entries: `{"type": "item", "item": "<any item or block>"}` or `{"type": "fangs", "texture": "<texture>"}`, with optional `scale` and `spin`.
 
 ## Requirements
