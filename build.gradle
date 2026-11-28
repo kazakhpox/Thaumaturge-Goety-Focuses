@@ -10,6 +10,7 @@ base { archivesName = 'thaumaturge_goety_focuses-1.21.1' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 repositories {
+    maven { name = 'Curios'; url = 'https://maven.theillusivec4.top/' }
     exclusiveContent {
         forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup 'maven.modrinth' }
@@ -19,6 +20,9 @@ repositories {
 // Compile-only API stubs for Thaumaturge (not on any maven). Not packaged into the jar.
 sourceSets {
     stubs
+    // Integration scenarios run on a test server by .github/workflows/integration-test.yml.
+    // Not part of the mod jar.
+    itest
 }
 
 neoForge {
@@ -28,12 +32,23 @@ neoForge {
         minecraftVersion = project.parchment_minecraft_version
     }
     addModdingDependenciesTo(sourceSets.stubs)
+    addModdingDependenciesTo(sourceSets.itest)
     mods {
-        "${mod_id}" { sourceSet(sourceSets.main) }
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.itest)
+        }
     }
     runs {
         client { client() }
         server { server(); programArgument '--nogui' }
+        itestServer {
+            server()
+            programArgument '--nogui'
+            gameDirectory = file('run-itest')
+            sourceSet = sourceSets.itest
+            systemProperty 'goety_focuses.itest', 'true'
+        }
     }
 }
 
@@ -47,6 +62,12 @@ dependencies {
     compileOnly sourceSets.stubs.output
     compileOnly "maven.modrinth:goety:${goety_version}"
     localRuntime fileTree(dir: 'libs', include: '*.jar')
+
+    itestImplementation sourceSets.main.output
+    itestCompileOnly sourceSets.stubs.output
+    itestCompileOnly "maven.modrinth:goety:${goety_version}"
+    itestCompileOnly "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1:api"
+    itestRuntimeOnly fileTree(dir: 'libs', include: '*.jar')
 }
 
 processResources {

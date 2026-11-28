@@ -7,3 +7,4 @@ out/
 /classic_gauntlet-*.jar
 libs/*.jar
 libs/*.jar
+/run-itest/
