@@ -1,0 +1,58 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.107'
+}
+
+version = mod_version
+group = mod_group_id
+base { archivesName = 'thaumaturge_goety_focuses-1.21.1' }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+// Compile-only API stubs for Thaumaturge (not on any maven). Not packaged into the jar.
+sourceSets {
+    stubs
+}
+
+neoForge {
+    version = project.neo_version
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+    addModdingDependenciesTo(sourceSets.stubs)
+    mods {
+        "${mod_id}" { sourceSet(sourceSets.main) }
+    }
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui' }
+    }
+}
+
+// Put Thaumaturge, Goety (+ Curios) and optionally Caster's Gauntlet into libs/ for runClient.
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    compileOnly sourceSets.stubs.output
+    compileOnly "maven.modrinth:goety:${goety_version}"
+    localRuntime fileTree(dir: 'libs', include: '*.jar')
+}
+
+processResources {
+    def props = [mod_version: mod_version]
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

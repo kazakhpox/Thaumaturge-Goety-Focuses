@@ -1,0 +1,9 @@
+.gradle/
+build/
+run/
+out/
+*.iml
+.idea/
+/classic_gauntlet-*.jar
+libs/*.jar
+libs/*.jar
