@@ -6,6 +6,7 @@ license="MIT"
 modId="goety_focuses"
 version="${mod_version}"
 displayName="Thaumaturge: Goety Focuses"
+logoFile="logo.png"
 authors="kazakhpox"
 description='''Socket Goety magic foci into Thaumaturge wands, staves and Caster's Gauntlets. Their spells cost vis instead of soul energy.'''
 
