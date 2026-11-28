@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class PulsingFocusRendererMixin {
     private static ItemStack goetyFocuses$stack = ItemStack.EMPTY;
     private static int goetyFocuses$light;
+    private static ItemDisplayContext goetyFocuses$ctx = ItemDisplayContext.NONE;
 
     @Shadow
     private static void drawFocus(PoseStack pose, MultiBufferSource buffers, int color, int overlay, boolean left) {
@@ -29,13 +30,14 @@ public abstract class PulsingFocusRendererMixin {
             MultiBufferSource buffers, int light, int overlay, CallbackInfo ci) {
         goetyFocuses$stack = stack;
         goetyFocuses$light = light;
+        goetyFocuses$ctx = ctx;
     }
 
     @Redirect(method = "renderByItem", at = @At(value = "INVOKE",
             target = "Lcom/bocha/castersgauntlet/client/PulsingFocusRenderer;drawFocus(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IIZ)V"))
     private void goetyFocuses$drawFocus(PoseStack pose, MultiBufferSource buffers, int color, int overlay, boolean left) {
         if (GoetyBridge.hasGoetyFocus(goetyFocuses$stack)) {
-            GauntletFocusRenderer.render(goetyFocuses$stack, pose, buffers, goetyFocuses$light);
+            GauntletFocusRenderer.render(goetyFocuses$stack, goetyFocuses$ctx, pose, buffers, goetyFocuses$light);
         } else {
             drawFocus(pose, buffers, color, overlay, left);
         }

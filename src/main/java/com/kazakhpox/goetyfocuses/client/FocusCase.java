@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 public final class FocusCase {
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(GoetyFocuses.MODID, "textures/item/focus_case.png");
+    private static final RenderType CASE_TYPE = CaseRenderType.of(TEXTURE);
     private static final float DEGREES_PER_TICK = 3.0F;
     private static final float BOB_SPEED = 0.1F;
 
@@ -28,7 +29,7 @@ public final class FocusCase {
 
     /** The translucent case: a box of half-extents hx, hy, hz around the current origin. */
     public static void drawCase(PoseStack pose, MultiBufferSource buffers, float hx, float hy, float hz, int light) {
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(TEXTURE));
+        VertexConsumer vc = buffers.getBuffer(CASE_TYPE);
         PoseStack.Pose p = pose.last();
         quad(p, vc, light, 0, 0, -1, hx, -hy, -hz, -hx, -hy, -hz, -hx, hy, -hz, hx, hy, -hz);
         quad(p, vc, light, 0, 0, 1, -hx, -hy, hz, hx, -hy, hz, hx, hy, hz, -hx, hy, hz);
