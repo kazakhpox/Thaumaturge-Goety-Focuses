@@ -46,3 +46,7 @@ description='''Socket Goety magic foci into Thaumaturge wands, staves and Caster
 
 [[mixins]]
 config="goety_focuses.mixins.json"
+
+# Caster's Gauntlet is optional: this config is skipped when it is not installed
+[[mixins]]
+config="goety_focuses.gauntlet.mixins.json"

@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.kazakhpox.goetyfocuses.mixin.client",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["PulsingFocusRendererMixin"],
+  "injectors": { "defaultRequire": 0 }
+}
