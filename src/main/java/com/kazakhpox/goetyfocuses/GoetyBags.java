@@ -4,6 +4,8 @@ import com.Polarice3.Goety.api.items.magic.IFocus;
 import com.Polarice3.Goety.common.items.handler.FocusBagItemHandler;
 import com.Polarice3.Goety.utils.TotemFinder;
 import com.Vivideru.Goety.common.items.magic.FocusBagBinding;
+import com.Vivideru.Goety.common.network.server.SFocusBagSyncPacket;
+import net.minecraft.server.level.ServerPlayer;
 import com.leclowndu93150.thaumaturge.api.casters.FocusCaster;
 import com.leclowndu93150.thaumaturge.content.casters.FocusPouchItem;
 import net.minecraft.world.entity.player.Player;
@@ -40,6 +42,13 @@ public final class GoetyBags {
 
     public static void rememberOwner(ItemStack bag, Player player) {
         OWNERS.put(bag, player);
+    }
+
+    /** Sends Goety's bag contents to the client, as Goety itself does after a focus swap. */
+    private static void syncToClient(Player player, ItemStack bag) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            SFocusBagSyncPacket.sendTo(serverPlayer, bag);
+        }
     }
 
     /** The player's Thaumaturge focus pouch: inventory first, then Curios slots. */
@@ -116,6 +125,7 @@ public final class GoetyBags {
                 bag.setStackInSlot(slot, current.copy());
                 caster.socketFocus(casterStack, ItemStack.EMPTY);
                 ref.save();
+                syncToClient(player, ref.stack());
                 GoetyFocuses.LOGGER.info("Removed {} from {} into Goety bag {} slot {}", current, casterStack,
                         ref.stack(), slot);
                 return true;
@@ -164,6 +174,9 @@ public final class GoetyBags {
             }
             caster.socketFocus(casterStack, picked);
             ref.save();
+            syncToClient(player, ref.stack());
+            GoetyFocuses.LOGGER.info("Swapped {} out of Goety bag {} slot {} into {}, put back {}", picked,
+                    ref.stack(), slot, casterStack, current);
             return true;
         }
         return false;

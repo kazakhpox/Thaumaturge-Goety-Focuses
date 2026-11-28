@@ -224,8 +224,8 @@ public final class BagScenarios {
     /** How many of each focus exist anywhere the player can reach. */
     private static Map<String, Integer> totals(Player player) {
         Map<String, Integer> t = new TreeMap<>();
+        // The main hand is one of the inventory slots, so it is not added separately.
         List<ItemStack> all = new ArrayList<>(player.getInventory().items);
-        all.add(player.getMainHandItem());
         CuriosApi.getCuriosInventory(player).ifPresent(c -> c.getCurios().values().forEach(h -> {
             for (int i = 0; i < h.getSlots(); i++) all.add(h.getStacks().getStackInSlot(i));
         }));
