@@ -27,7 +27,7 @@ A NeoForge 1.21.1 addon that lets **Goety** magic foci be used in **Thaumaturge*
   | Wind, Storm | Aer |
 
   The caster's caps (finger caps on a gauntlet) and vis discounts apply as usual. Creative-mode players cast for free.
-- **Wand look.** The focus colour on the wand or gauntlet follows the spell's school.
+- **Wand look.** A socketed Goety focus is shown at the wand tip like on Goety's Dark Wand: a translucent, purple-framed case with the focus itself slowly turning inside. On a Caster's Gauntlet the focus colour follows the spell's school.
 
 ## Requirements
 

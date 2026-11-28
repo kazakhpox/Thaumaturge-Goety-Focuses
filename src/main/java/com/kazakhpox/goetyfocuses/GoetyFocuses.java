@@ -39,6 +39,10 @@ public final class GoetyFocuses {
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         BEHAVIORS.register(modBus);
         modBus.addListener(this::registerCapabilities);
+        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) ->
+                    com.kazakhpox.goetyfocuses.client.GoetyFocusWandRenderer.register());
+        }
     }
 
     /**
