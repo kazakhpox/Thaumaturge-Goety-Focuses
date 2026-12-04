@@ -108,7 +108,7 @@ public final class ClientScenarios {
             case 3 -> {
                 mc.player.setYRot(0.0F);
                 mc.player.setXRot(15.0F);
-                mc.options.hideGui = true;
+                mc.options.hideGui = false;
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
                 log("holding {}", mc.player.getMainHandItem());
                 KeyMapping.set(mc.options.keyUse.getKey(), true);
