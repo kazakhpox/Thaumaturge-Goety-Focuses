@@ -9,7 +9,6 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -67,9 +66,10 @@ public final class ClientScenarios {
     private static void run(Minecraft mc) {
         switch (step) {
             case 0 -> {
-                if (!(mc.screen instanceof TitleScreen)) {
-                    return;
+                if (mc.getOverlay() != null || mc.screen == null) {
+                    return; // still loading
                 }
+                log("loaded, screen {}", mc.screen.getClass().getSimpleName());
                 mc.options.pauseOnLostFocus = false;
                 checkMixins();
                 GameRules rules = new GameRules();
