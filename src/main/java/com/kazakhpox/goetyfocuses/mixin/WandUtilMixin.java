@@ -52,6 +52,22 @@ public abstract class WandUtilMixin {
         }
     }
 
+    /** The spell "on" a hand: Goety's beam renderers pick the casting hand with this. */
+    @Inject(method = "getSpellOnHand", at = @At("RETURN"), cancellable = true)
+    private static void goetyFocuses$spellOnHand(LivingEntity entity, net.minecraft.world.InteractionHand hand,
+            CallbackInfoReturnable<ISpell> cir) {
+        if (cir.getReturnValue() != null || entity == null || hand == null) {
+            return;
+        }
+        ItemStack stack = entity.getItemInHand(hand);
+        if (GoetyBridge.hasGoetyFocus(stack)) {
+            ISpell spell = GoetyBridge.spellOf(((FocusCaster) stack.getItem()).socketedFocus(stack));
+            if (spell != null) {
+                cir.setReturnValue(spell);
+            }
+        }
+    }
+
     private static boolean holds(LivingEntity entity, ItemStack caster) {
         return entity.getMainHandItem() == caster || entity.getOffhandItem() == caster;
     }

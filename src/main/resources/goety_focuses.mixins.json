@@ -4,6 +4,6 @@
   "package": "com.kazakhpox.goetyfocuses.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["FocusItemsMixin", "SpellBindingsMixin", "SpellAnalyzerMixin", "ItemWandMixin", "CasterManagerMixin", "FocusBagBindingMixin", "TotemFinderMixin", "FocusBagItemHandlerMixin", "DarkWandMixin", "GoetyFocusSlotsMixin", "GoetyBagSlotsMixin", "WandUtilMixin", "SpellEngineMixin"],
-  "client": ["client.RadialFocusOverlayMixin"],
+  "client": ["client.RadialFocusOverlayMixin", "client.BurrowingLaserBeamMixin", "client.WaterJetBeamMixin", "client.PrismaBeamOriginMixin"],
   "injectors": { "defaultRequire": 1 }
 }

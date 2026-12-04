@@ -46,3 +46,52 @@ jobs:
         run: |
           grep -h "\[ITEST\]" itest.log run-itest/logs/latest.log 2>/dev/null | sed 's/^.*\[ITEST\]/[ITEST]/' | awk '!seen[$0]++'
           grep -q "\[ITEST\] DONE failures=0" itest.log
+
+  itest-client:
+    # Starts the client under a virtual display, checks the client mixins and takes screenshots
+    # of Goety beams cast from a Thaumaturge wand (uploaded as the "client-screenshots" artifact).
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Fetch mods from the draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p libs
+          gh api "repos/${{ github.repository }}/releases" \
+            --jq '.[] | select(.draft) | .assets[] | "\(.id) \(.name)"' |
+          while read -r id name; do
+            echo "downloading $name"
+            curl -sSfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" \
+              -o "libs/$name" "https://api.github.com/repos/${{ github.repository }}/releases/assets/$id"
+          done
+          curl -sSfL -o libs/lithostitched-1.8.1-neoforge-21.1.jar \
+            https://cdn.modrinth.com/data/XaDC71GB/versions/cZu4cHY3/lithostitched-1.8.1-neoforge-21.1.jar
+      - name: Install a virtual display
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri
+      - name: Run client scenarios
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" \
+            ./gradlew runItestClient --no-daemon --console=plain 2>&1 | tee itest-client.log || true
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-screenshots
+          path: |
+            run-itest-client/itest/
+            run-itest-client/logs/latest.log
+          if-no-files-found: warn
+      - name: Results
+        if: always()
+        run: |
+          grep -h "\[ITEST\]" itest-client.log | sed 's/^.*\[ITEST\]/[ITEST]/' | awk '!seen[$0]++'
+          grep -q "\[ITEST\] CLIENT DONE failures=0" itest-client.log

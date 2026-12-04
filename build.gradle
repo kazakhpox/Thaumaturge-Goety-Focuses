@@ -49,6 +49,12 @@ neoForge {
             sourceSet = sourceSets.itest
             systemProperty 'goety_focuses.itest', 'true'
         }
+        itestClient {
+            client()
+            gameDirectory = file('run-itest-client')
+            sourceSet = sourceSets.itest
+            systemProperty 'goety_focuses.itest.client', 'true'
+        }
     }
 }
 
