@@ -42,6 +42,17 @@ public abstract class ItemWandMixin {
         }
         int used = stack.getUseDuration(entity) - remaining;
         if (level instanceof ServerLevel server) {
+            GoetyBridge.casting(stack, () -> heldTick(server, entity, stack, spell, used));
+        }
+        int cast = node.settings().getOrDefault(GoetyBridge.CAST, 0);
+        if (translated.style() == CastStyle.CHARGED && cast > 0 && used >= cast) {
+            entity.releaseUsingItem();
+        }
+    }
+
+    private static void heldTick(ServerLevel server, LivingEntity entity, ItemStack stack, ISpell spell, int used) {
+        Level level = server;
+        {
             try {
                 if (used <= 1) {
                     GoetySpellBehavior.resetShots(entity);
@@ -57,9 +68,26 @@ public abstract class ItemWandMixin {
                 GoetyFocuses.LOGGER.error("Goety spell {} failed while being held", spell.getClass().getSimpleName(), e);
             }
         }
-        int cast = node.settings().getOrDefault(GoetyBridge.CAST, 0);
-        if (translated.style() == CastStyle.CHARGED && cast > 0 && used >= cast) {
-            entity.releaseUsingItem();
+    }
+
+    /** Goety's Dark Wand ends a held spell with stopSpell (Burrowing resets its mining, beams stop, ...). */
+    @Inject(method = "releaseUsing", at = @At("HEAD"))
+    private void goetyFocuses$release(ItemStack stack, Level level, LivingEntity entity, int remaining, CallbackInfo ci) {
+        if (!(level instanceof ServerLevel server) || !GoetyBridge.hasGoetyFocus(stack)) {
+            return;
         }
+        ItemStack focus = ((FocusCaster) stack.getItem()).socketedFocus(stack);
+        ISpell spell = GoetyBridge.spellOf(focus);
+        if (spell == null) {
+            return;
+        }
+        int used = stack.getUseDuration(entity) - remaining;
+        GoetyBridge.casting(stack, () -> {
+            try {
+                spell.stopSpell(server, entity, stack, focus, used, WandUtil.getStats(entity, spell));
+            } catch (RuntimeException e) {
+                GoetyFocuses.LOGGER.error("Goety spell {} failed to stop", spell.getClass().getSimpleName(), e);
+            }
+        });
     }
 }

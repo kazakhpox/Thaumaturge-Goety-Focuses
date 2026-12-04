@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -61,6 +62,7 @@ public final class BagScenarios {
         MinecraftServer server = event.getServer();
         try {
             ServerLevel level = server.overworld();
+            castingScenarios(level);
             for (String bagId : List.of("goety:focus_bag", "goety:focus_pack")) {
                 for (String layout : List.of("both-in-inventory", "goety-bag-in-curios", "pouch-in-curios")) {
                     scenario(level, layout, bagId);
@@ -72,6 +74,79 @@ public final class BagScenarios {
         }
         GoetyFocuses.LOGGER.info(TAG + "DONE failures={}", failures);
         server.halt(false);
+    }
+
+    /** Goety foci cast from a Thaumaturge wand: channelled Burrowing and crouch-Barricade. */
+    private static void castingScenarios(ServerLevel level) {
+        BlockPos base = new BlockPos(0, 120, 0);
+        level.getChunk(base);
+        // Burrowing: face a stone block and hold for 200 ticks.
+        FakePlayer miner = caster(level, "burrow", "goety:burrowing_focus", base);
+        BlockPos stone = base.offset(0, 1, 2);
+        level.setBlockAndUpdate(stone, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        log("== Burrowing: stone at {} = {}", stone, level.getBlockState(stone));
+        hold(level, miner, 200);
+        boolean mined = level.getBlockState(stone).isAir();
+        log("   after 200 ticks the block is {}", level.getBlockState(stone));
+        if (!mined) {
+            fail("Burrowing did not mine the block in front of the caster");
+        }
+        level.setBlockAndUpdate(stone, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+
+        // Barricade: once standing, once crouching; crouching should also summon totemic bombs.
+        Map<String, Integer> standing = barricade(level, base.offset(40, 0, 0), false);
+        Map<String, Integer> crouching = barricade(level, base.offset(80, 0, 0), true);
+        log("== Barricade standing summoned {}", standing);
+        log("== Barricade crouching summoned {}", crouching);
+        if (crouching.equals(standing)) {
+            fail("Barricade summons the same while crouching: " + crouching);
+        }
+    }
+
+    private static Map<String, Integer> barricade(ServerLevel level, BlockPos at, boolean crouch) {
+        level.getChunk(at);
+        FakePlayer player = caster(level, crouch ? "crouch" : "stand", "goety:barricade_focus", at);
+        player.setShiftKeyDown(crouch);
+        player.setPose(crouch ? net.minecraft.world.entity.Pose.CROUCHING : net.minecraft.world.entity.Pose.STANDING);
+        net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(at).inflate(16);
+        java.util.Set<Integer> before = new java.util.HashSet<>();
+        level.getEntities((net.minecraft.world.entity.Entity) null, area, e -> true).forEach(e -> before.add(e.getId()));
+        hold(level, player, 120);
+        Map<String, Integer> spawned = new TreeMap<>();
+        for (var e : level.getEntities((net.minecraft.world.entity.Entity) null, area, e -> !before.contains(e.getId()))) {
+            if (e != player) {
+                spawned.merge(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString(), 1, Integer::sum);
+            }
+        }
+        return spawned;
+    }
+
+    /** A creative fake player at {@code at}, facing +Z, holding a Thaumaturge wand with the focus. */
+    private static FakePlayer caster(ServerLevel level, String name, String focusId, BlockPos at) {
+        FakePlayer player = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "itest_" + name));
+        player.getInventory().clearContent();
+        player.getAbilities().instabuild = true;
+        player.getAbilities().mayBuild = true;
+        player.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
+        ItemStack wand = item("thaumaturge:wand");
+        ((FocusCaster) wand.getItem()).socketFocus(wand, item(focusId));
+        player.setItemInHand(InteractionHand.MAIN_HAND, wand);
+        return player;
+    }
+
+    /** Right-click and hold like a player would, ticking the use for {@code ticks}, then release. */
+    private static void hold(ServerLevel level, FakePlayer player, int ticks) {
+        ItemStack wand = player.getMainHandItem();
+        var result = wand.getItem().use(level, player, InteractionHand.MAIN_HAND);
+        log("   use -> {} (using: {})", result.getResult(), player.isUsingItem());
+        int duration = wand.getUseDuration(player);
+        for (int t = 1; t <= ticks && player.isUsingItem(); t++) {
+            wand.getItem().onUseTick(level, player, wand, duration - t);
+            level.getServer().getTickCount();
+        }
+        if (player.isUsingItem()) {
+            player.releaseUsingItem();
+        }
     }
 
     private static ItemStack item(String id) {

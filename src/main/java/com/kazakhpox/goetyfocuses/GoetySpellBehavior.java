@@ -54,7 +54,8 @@ public final class GoetySpellBehavior implements SpellBehavior {
                     : GoetyBridge.spellOf(((FocusCaster) wand.getItem()).socketedFocus(wand));
             if (spell != null) {
                 try {
-                    perform(ctx.level(), caster, wand, spell);
+                    ISpell goety = spell;
+                    GoetyBridge.casting(wand, () -> perform(ctx.level(), caster, wand, goety));
                 } catch (RuntimeException e) {
                     GoetyFocuses.LOGGER.error("Goety spell {} failed when cast from a Thaumaturge caster",
                             spell.getClass().getSimpleName(), e);

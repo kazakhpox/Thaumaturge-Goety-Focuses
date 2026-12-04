@@ -39,6 +39,27 @@ public final class GoetyBridge {
     public static final String SHOTS = "goety_shots";
 
     private static final Map<Item, Optional<Spell>> CACHE = new ConcurrentHashMap<>();
+    /**
+     * The Thaumaturge caster a Goety spell is being cast from, while it runs. Goety's own checks
+     * (crouch abilities via isShifting, focus enchantments) look for a Goety wand in hand; during
+     * a cast they get this caster instead (see WandUtilMixin).
+     */
+    private static final ThreadLocal<ItemStack> CASTING = new ThreadLocal<>();
+
+    /** Runs Goety spell code with {@code caster} standing in for a Goety wand. */
+    public static void casting(ItemStack caster, Runnable action) {
+        ItemStack previous = CASTING.get();
+        CASTING.set(caster);
+        try {
+            action.run();
+        } finally {
+            CASTING.set(previous);
+        }
+    }
+
+    public static @Nullable ItemStack castingFrom() {
+        return CASTING.get();
+    }
 
     private GoetyBridge() {}
 
