@@ -25,6 +25,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build
         run: ./gradlew build --no-daemon
+      - name: Release notes
+        env:
+          TAG: ${{ inputs.version || github.ref_name }}
+        run: |
+          cat > release-notes.md <<'NOTES'
+          Thaumaturge: Goety Focuses for Minecraft 1.21.1 / NeoForge 21.1.265+.
+
+          Requires Thaumaturge 1.1.1+ and Goety 3.2.3+ (with Curios). Optional: Caster's Gauntlet 1.3.0+.
+
+          - Goety foci in Thaumaturge wands, staves and Caster's Gauntlets, interpreted as Thaumaturge spells and paid in vis
+          - Thaumaturge foci in Goety's Dark Wand and staves, cast by Thaumaturge's engine and paid in soul energy
+          - Shared focus bags: Goety bags/packs in Thaumaturge's radial menu, the Thaumaturge pouch in Goety's focus menu
+          - Dark Wand style focus case on wands and gauntlets, with special looks for some foci (resource-pack configurable)
+          NOTES
+          # Append this version's section of CHANGELOG.md, if there is one.
+          awk -v tag="$TAG" '$0 == "## " tag {on=1; print ""; print "## Changes in " tag; next} /^## / {on=0} on' CHANGELOG.md >> release-notes.md
+          cat release-notes.md
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
@@ -32,12 +49,4 @@ jobs:
           name: "Thaumaturge: Goety Focuses ${{ inputs.version || github.ref_name }}"
           target_commitish: ${{ github.sha }}
           files: build/libs/thaumaturge_goety_focuses-*.jar
-          body: |
-            Thaumaturge: Goety Focuses for Minecraft 1.21.1 / NeoForge 21.1.265+.
-
-            Requires Thaumaturge 1.1.1+ and Goety 3.2.3+ (with Curios). Optional: Caster's Gauntlet 1.3.0+.
-
-            - Goety foci in Thaumaturge wands, staves and Caster's Gauntlets, interpreted as Thaumaturge spells and paid in vis
-            - Thaumaturge foci in Goety's Dark Wand and staves, cast by Thaumaturge's engine and paid in soul energy
-            - Shared focus bags: Goety bags/packs in Thaumaturge's radial menu, the Thaumaturge pouch in Goety's focus menu
-            - Dark Wand style focus case on wands and gauntlets, with special looks for some foci (resource-pack configurable)
+          body_path: release-notes.md
