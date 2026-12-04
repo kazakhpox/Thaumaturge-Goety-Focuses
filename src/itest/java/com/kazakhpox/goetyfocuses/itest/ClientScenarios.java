@@ -41,6 +41,7 @@ public final class ClientScenarios {
     private static int failures;
     private static int step;
     private static int wait;
+    private static int idle;
 
     private ClientScenarios() {}
 
@@ -91,10 +92,20 @@ public final class ClientScenarios {
                 var server = mc.getSingleplayerServer();
                 var uuid = mc.player.getUUID();
                 server.execute(() -> setUpServer(server.getPlayerList().getPlayer(uuid)));
-                wait = 60;
                 step = 2;
             }
             case 2 -> {
+                if (!(mc.player.getMainHandItem().getItem() instanceof FocusCaster)) {
+                    if (++idle > 1200) {
+                        fail("the wand never reached the client");
+                        finish(mc);
+                    }
+                    return;
+                }
+                wait = 20;
+                step = 3;
+            }
+            case 3 -> {
                 mc.player.setYRot(0.0F);
                 mc.player.setXRot(15.0F);
                 mc.options.hideGui = true;
@@ -103,28 +114,28 @@ public final class ClientScenarios {
                 KeyMapping.set(mc.options.keyUse.getKey(), true);
                 KeyMapping.click(mc.options.keyUse.getKey());
                 wait = 40;
-                step = 3;
+                step = 4;
             }
-            case 3 -> {
+            case 4 -> {
                 log("using: {} spell on hand {}", mc.player.isUsingItem(),
                         com.Polarice3.Goety.utils.WandUtil.getSpellOnHand(mc.player, InteractionHand.MAIN_HAND));
                 shot(mc, "burrowing_first_person.png");
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                 wait = 10;
-                step = 4;
-            }
-            case 4 -> {
-                shot(mc, "burrowing_third_person_back.png");
-                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-                wait = 10;
                 step = 5;
             }
             case 5 -> {
+                shot(mc, "burrowing_third_person_back.png");
+                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                wait = 10;
+                step = 6;
+            }
+            case 6 -> {
                 shot(mc, "burrowing_third_person_front.png");
                 KeyMapping.set(mc.options.keyUse.getKey(), false);
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
                 wait = 10;
-                step = 6;
+                step = 7;
             }
             default -> finish(mc);
         }
@@ -176,6 +187,7 @@ public final class ClientScenarios {
     }
 
     private static void shot(Minecraft mc, String name) {
+        new File(mc.gameDirectory, "itest/screenshots").mkdirs();
         Screenshot.grab(new File(mc.gameDirectory, "itest"), name, mc.getMainRenderTarget(),
                 message -> log("screenshot {}: {}", name, message.getString()));
     }
