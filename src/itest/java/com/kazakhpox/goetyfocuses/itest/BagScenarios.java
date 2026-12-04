@@ -93,6 +93,22 @@ public final class BagScenarios {
         }
         level.setBlockAndUpdate(stone, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
 
+        // Burrowing in survival: a starter wand filled with vis has to pay for it.
+        BlockPos base2 = base.offset(20, 0, 0);
+        level.getChunk(base2);
+        FakePlayer survivor = caster(level, "burrow_survival", "goety:burrowing_focus", base2);
+        survivor.getAbilities().instabuild = false;
+        fillVis(survivor.getMainHandItem());
+        BlockPos stone2 = base2.offset(0, 1, 2);
+        level.setBlockAndUpdate(stone2, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        log("== Burrowing (survival): wand vis before {}", vis(survivor.getMainHandItem()));
+        int stoppedAt = holdUntilStopped(level, survivor, 200);
+        log("   stopped using at tick {}, vis after {}, block is {}", stoppedAt, vis(survivor.getMainHandItem()),
+                level.getBlockState(stone2));
+        if (!level.getBlockState(stone2).isAir()) {
+            fail("Burrowing (survival) did not mine the block");
+        }
+
         // Barricade: once standing, once crouching; crouching should also summon totemic bombs.
         Map<String, Integer> standing = barricade(level, base.offset(40, 0, 0), false);
         Map<String, Integer> crouching = barricade(level, base.offset(80, 0, 0), true);
@@ -139,6 +155,40 @@ public final class BagScenarios {
         ((FocusCaster) wand.getItem()).socketFocus(wand, item(focusId));
         player.setItemInHand(InteractionHand.MAIN_HAND, wand);
         return player;
+    }
+
+    private static void fillVis(ItemStack wand) {
+        try {
+            Class.forName("com.leclowndu93150.thaumaturge.content.wands.WandVisHelper")
+                    .getMethod("fill", ItemStack.class).invoke(null, wand);
+        } catch (ReflectiveOperationException e) {
+            fail("cannot fill wand vis: " + e);
+        }
+    }
+
+    private static String vis(ItemStack wand) {
+        try {
+            return String.valueOf(Class.forName("com.leclowndu93150.thaumaturge.content.wands.WandVisHelper")
+                    .getMethod("getAllVis", ItemStack.class).invoke(null, wand));
+        } catch (ReflectiveOperationException e) {
+            return "?";
+        }
+    }
+
+    /** Holds until the cast stops by itself (or {@code ticks}); returns the tick it stopped at. */
+    private static int holdUntilStopped(ServerLevel level, FakePlayer player, int ticks) {
+        ItemStack wand = player.getMainHandItem();
+        var result = wand.getItem().use(level, player, InteractionHand.MAIN_HAND);
+        log("   use -> {} (using: {})", result.getResult(), player.isUsingItem());
+        int duration = wand.getUseDuration(player);
+        int t = 1;
+        for (; t <= ticks && player.isUsingItem(); t++) {
+            wand.getItem().onUseTick(level, player, wand, duration - t);
+        }
+        if (player.isUsingItem()) {
+            player.releaseUsingItem();
+        }
+        return t - 1;
     }
 
     /** Right-click and hold like a player would, ticking the use for {@code ticks}, then release. */

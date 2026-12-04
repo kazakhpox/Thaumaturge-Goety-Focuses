@@ -44,8 +44,8 @@ public abstract class SpellAnalyzerMixin {
         float visPerCast = (float) (souls * Config.VIS_PER_SOUL.get());
         float vis = visPerCast;
         if (spell.style() == CastStyle.CHANNELED) {
-            // Thaumaturge charges channelled spells per second; Goety charges per shot.
-            vis = visPerCast * TICKS_PER_SECOND / pulse;
+            // Thaumaturge charges channelled spells per second; Goety charges per shot, at its own rate.
+            vis = (float) (souls * Config.CHANNELLED_VIS_PER_SOUL.get()) * TICKS_PER_SECOND / pulse;
         } else if (spell.style() == CastStyle.CHARGED) {
             // Thaumaturge halves the cooldown of charged casts.
             cooldown *= 2;

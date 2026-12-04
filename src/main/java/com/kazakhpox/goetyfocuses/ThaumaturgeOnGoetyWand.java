@@ -63,10 +63,10 @@ public final class ThaumaturgeOnGoetyWand {
             return InteractionResultHolder.consume(wand);
         }
         SpellSummary summary = analyze(level, player, focus, spell);
-        if (!usable(player, summary, 1.0F)) {
+        if (!usable(player, summary, 1.0F, false)) {
             return InteractionResultHolder.fail(wand);
         }
-        if (!level.isClientSide() && cast(player, hand, focus, spell, summary, 1.0F, 1.0F)) {
+        if (!level.isClientSide() && cast(player, hand, focus, spell, summary, 1.0F, 1.0F, false)) {
             player.getCooldowns().addCooldown(wand.getItem(), summary.cooldown());
             player.swing(hand);
         }
@@ -89,7 +89,7 @@ public final class ThaumaturgeOnGoetyWand {
             return;
         }
         float share = pulse / TICKS_PER_SECOND;
-        if (!cast(player, player.getUsedItemHand(), focus, spell, summary, share * CHANNEL_POWER_BONUS, share)) {
+        if (!cast(player, player.getUsedItemHand(), focus, spell, summary, share * CHANNEL_POWER_BONUS, share, true)) {
             player.stopUsingItem();
         }
     }
@@ -109,7 +109,7 @@ public final class ThaumaturgeOnGoetyWand {
             return;
         }
         if (cast(player, player.getUsedItemHand(), focus, spell, summary, CHARGE_POWER_BASE + charge,
-                CHARGE_VIS_BASE + (1.0F - CHARGE_VIS_BASE) * charge)) {
+                CHARGE_VIS_BASE + (1.0F - CHARGE_VIS_BASE) * charge, false)) {
             player.getCooldowns().addCooldown(wand.getItem(), summary.cooldown() / 2);
         }
     }
@@ -119,7 +119,7 @@ public final class ThaumaturgeOnGoetyWand {
     }
 
     /** Valid spell and enough souls; tells the player why not otherwise. */
-    private static boolean usable(Player player, SpellSummary summary, float share) {
+    private static boolean usable(Player player, SpellSummary summary, float share, boolean channelled) {
         @Nullable Component problem = null;
         for (SpellProblem p : summary.problems()) {
             if (p.fatal()) {
@@ -128,8 +128,9 @@ public final class ThaumaturgeOnGoetyWand {
             }
         }
         if (problem == null && !player.getAbilities().instabuild
-                && !SEHelper.getSoulsAmount(player, souls(summary.vis() * share))) {
-            problem = Component.translatable("message.goety_focuses.not_enough_souls", souls(summary.vis() * share));
+                && !SEHelper.getSoulsAmount(player, souls(summary.vis() * share, channelled))) {
+            problem = Component.translatable("message.goety_focuses.not_enough_souls",
+                    souls(summary.vis() * share, channelled));
         }
         if (problem != null) {
             if (!player.level().isClientSide()) {
@@ -141,12 +142,12 @@ public final class ThaumaturgeOnGoetyWand {
     }
 
     private static boolean cast(Player player, InteractionHand hand, ItemStack focus, Spell spell, SpellSummary summary,
-            float power, float share) {
-        if (!usable(player, summary, share)) {
+            float power, float share, boolean channelled) {
+        if (!usable(player, summary, share, channelled)) {
             return false;
         }
         if (!player.getAbilities().instabuild) {
-            SEHelper.decreaseSouls(player, souls(summary.vis() * share));
+            SEHelper.decreaseSouls(player, souls(summary.vis() * share, channelled));
         }
         Spells.cast(player, focus, spell, List.of(SpellTarget.wandOrigin(player, hand)), power);
         return true;
@@ -154,10 +155,16 @@ public final class ThaumaturgeOnGoetyWand {
 
     /** Soul energy for a vis cost, at the configured visPerSoul rate (at least 1 soul for any cost). */
     public static int souls(float vis) {
+        return souls(vis, false);
+    }
+
+    /** As {@link #souls(float)}, at the channelled rate for held spells. */
+    public static int souls(float vis, boolean channelled) {
         if (vis <= 0.0F) {
             return 0;
         }
-        double perSoul = Math.max(1.0E-6, Config.VIS_PER_SOUL.get());
+        double perSoul = Math.max(1.0E-6,
+                channelled ? Config.CHANNELLED_VIS_PER_SOUL.get() : Config.VIS_PER_SOUL.get());
         // Small tolerance: 0.8 vis / 0.1 is 8.000001 in floating point and must cost 8, not 9.
         return Math.max(1, (int) Math.ceil(vis / perSoul - 1.0E-4));
     }
