@@ -23,10 +23,10 @@ A socketed Goety focus is interpreted as a Thaumaturge spell: `origin -> goety_f
 | touch spells (Banish, Charge, Recall) | instant, on the entity under the crosshair |
 | block spells (Pulverize, Rotation, Tunnel) | instant, on the block under the crosshair (Ignite: entity first, else block) |
 
-While a spell is held, its per-tick Goety logic (sounds, breath, channel effects) runs as on the Dark Wand. Command, Order, Call and Recall foci keep part of their data on Goety's own wand and may not fully work from a Thaumaturge caster.
+While a spell is held, its per-tick Goety logic (sounds, breath, channel effects) runs as on the Dark Wand, and releasing it ends the spell the same way. Crouch abilities work (crouching with Barricade summons totemic bombs), and Goety's beams (Burrowing laser, Water Jet, Prisma Beam) start at the tip of the Thaumaturge wand. Command, Order, Call and Recall foci keep part of their data on Goety's own wand and may not fully work from a Thaumaturge caster.
 
 ### Vis cost
-The Goety soul cost is converted at `visPerSoul` (server config, default `0.1` vis per soul). Cooldowns come from the Goety spell. The vis is paid in the primal aspect of the spell's school:
+The Goety soul cost is converted at `visPerSoul` (server config, default `0.1` vis per soul). Held spells (channelled: Burrowing, breath spells, beams) pay per pulse at the cheaper `channelledVisPerSoul` (default `0.02` vis per soul), since Goety charges them every tick. Cooldowns come from the Goety spell. The vis is paid in the primal aspect of the spell's school:
 
 | Goety school | Aspect |
 |---|---|
@@ -104,7 +104,10 @@ Put the jars of Thaumaturge, Goety, Curios and Lithostitched into `libs/` (optio
 - bags in the inventory and in Curios;
 - swaps and removal from a Thaumaturge wand;
 - swaps in Goety's menu;
-- a Thaumaturge focus in the Dark Wand.
+- a Thaumaturge focus in the Dark Wand;
+- casting from a Thaumaturge wand: Burrowing mines in creative and survival, Barricade summons totemic bombs while crouching.
+
+A second job starts the client under a virtual display, checks that the beam mixins apply and takes screenshots of Burrowing held in first and third person (published to the `itest-screenshots` draft release).
 
 Run it from the Actions tab: **Integration test**. It takes Thaumaturge, Goety and Curios from the repository's draft release assets.
 
