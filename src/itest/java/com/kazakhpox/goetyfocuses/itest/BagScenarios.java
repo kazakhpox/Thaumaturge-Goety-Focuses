@@ -98,14 +98,21 @@ public final class BagScenarios {
         Map<String, Integer> crouching = barricade(level, base.offset(80, 0, 0), true);
         log("== Barricade standing summoned {}", standing);
         log("== Barricade crouching summoned {}", crouching);
-        if (crouching.equals(standing)) {
-            fail("Barricade summons the same while crouching: " + crouching);
+        if (crouching.isEmpty() || crouching.equals(standing)) {
+            fail("Barricade crouch ability did not work: standing " + standing + ", crouching " + crouching);
         }
     }
 
     private static Map<String, Integer> barricade(ServerLevel level, BlockPos at, boolean crouch) {
         level.getChunk(at);
+        // A stone floor to stand on and to aim at: Barricade places its traps on the block in view.
+        for (int dx = -6; dx <= 6; dx++) {
+            for (int dz = -6; dz <= 6; dz++) {
+                level.setBlockAndUpdate(at.offset(dx, -1, dz), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            }
+        }
         FakePlayer player = caster(level, crouch ? "crouch" : "stand", "goety:barricade_focus", at);
+        player.setXRot(40.0F); // looking down at the floor about two blocks ahead
         player.setShiftKeyDown(crouch);
         player.setPose(crouch ? net.minecraft.world.entity.Pose.CROUCHING : net.minecraft.world.entity.Pose.STANDING);
         net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(at).inflate(16);
