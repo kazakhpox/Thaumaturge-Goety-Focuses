@@ -184,11 +184,21 @@ public final class BagScenarios {
         int t = 1;
         for (; t <= ticks && player.isUsingItem(); t++) {
             wand.getItem().onUseTick(level, player, wand, duration - t);
+            playerTick(player);
         }
         if (player.isUsingItem()) {
             player.releaseUsingItem();
         }
         return t - 1;
+    }
+
+    /**
+     * A fake player never ticks, but mods react to real players' ticks (Goety resets Burrowing's
+     * mining progress there unless the held spell is Burrowing), so post the tick events by hand.
+     */
+    private static void playerTick(Player player) {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Pre(player));
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player));
     }
 
     /** Right-click and hold like a player would, ticking the use for {@code ticks}, then release. */
@@ -199,6 +209,7 @@ public final class BagScenarios {
         int duration = wand.getUseDuration(player);
         for (int t = 1; t <= ticks && player.isUsingItem(); t++) {
             wand.getItem().onUseTick(level, player, wand, duration - t);
+            playerTick(player);
             level.getServer().getTickCount();
         }
         if (player.isUsingItem()) {
